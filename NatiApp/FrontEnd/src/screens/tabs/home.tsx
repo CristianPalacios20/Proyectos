@@ -9,6 +9,8 @@ import {
   ScrollView,
   Dimensions,
   PanResponder,
+  Animated,
+  Easing,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -24,7 +26,7 @@ import iconVisible from "../../assets/icons/iconVisible.png";
 import iconArrowRight from "../../assets/icons/iconArrowRight.png";
 import iconResumenAnual from "../../assets/icons/iconResumenAnual.png";
 import iconNoti from "../../assets/icons/iconNoti.png";
-import iconArrow from "../../assets/icons/iconArrow1.png";
+import iconArrow from "../../assets/icons/iconArrowTop.png";
 
 import { useRoute } from "@react-navigation/native";
 
@@ -35,50 +37,91 @@ export default function Home({ navigation }: any) {
   const [seeMonto, setSeeMonto] = useState(false);
   const [expanido, setExpandido] = useState(false);
   const [altura, setAltura] = useState(105);
+  const alturaAnimada = useRef(new Animated.Value(105)).current;
 
   const alturaInicial = useRef(300);
+  const alturaActual = useRef(105);
+  const gestoActivo = useRef(false);
+
+  const botonAnimado = Animated.createAnimatedComponent(TouchableOpacity);
 
   const responder = useRef(
     PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
+      onStartShouldSetPanResponder: () => false,
 
-      onMoveShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: (_, gesto) => Math.abs(gesto.dy) > 5,
 
       onPanResponderGrant: () => {
-        alturaInicial.current = altura;
+        gestoActivo.current = true;
+        alturaInicial.current = alturaActual.current;
       },
 
       onPanResponderMove: (_, gesto) => {
+        if (!gestoActivo.current) return;
+
         const nuevaAltura = Math.max(
           105,
           Math.min(ALTURA_PANTALLA, alturaInicial.current + gesto.dy),
         );
 
-        setAltura(nuevaAltura);
+        alturaActual.current = nuevaAltura;
+        alturaAnimada.setValue(nuevaAltura);
       },
 
       onPanResponderRelease: (_, gesto) => {
+        gestoActivo.current = false;
+
         const alturaFinal = alturaInicial.current + gesto.dy;
 
-        if (alturaFinal >= ALTURA_PANTALLA * 0.65) {
-          setAltura(ALTURA_PANTALLA);
-          setExpandido(true);
-        } else {
-          setAltura(105);
-          setExpandido(false);
-        }
+        const expandir = gesto.dy > 0 && alturaFinal >= ALTURA_PANTALLA * 0.65;
+
+        const destino = expandir ? ALTURA_PANTALLA : 105;
+
+        Animated.timing(alturaAnimada, {
+          toValue: destino,
+          duration: 350,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: false,
+        }).start(({ finished }) => {
+          if (!finished) return;
+
+          alturaActual.current = destino;
+          setAltura(destino);
+          setExpandido(expandir);
+        });
+      },
+
+      onPanResponderTerminate: () => {
+        gestoActivo.current = false;
       },
     }),
   ).current;
 
+  const cerrarPanel = () => {
+    Animated.timing(alturaAnimada, {
+      toValue: 105,
+      duration: 350,
+      easing: Easing.inOut(Easing.cubic),
+      useNativeDriver: false,
+    }).start(({ finished }) => {
+      if (!finished) return;
+
+      alturaActual.current = 105;
+      alturaInicial.current = 105;
+
+      setAltura(105);
+      setExpandido(false);
+    });
+  };
+
   return (
     <View style={[styles.container]}>
-      {/* <StatusBar backgroundColor={"transparent"} /> */}
-      <View
+      <StatusBar />
+      <Animated.View
         style={[
           styles.floatingContainer,
           {
-            height: altura,
+            height: alturaAnimada,
             borderBottomLeftRadius: expanido ? 0 : 20,
             borderBottomRightRadius: expanido ? 0 : 20,
           },
@@ -97,13 +140,7 @@ export default function Home({ navigation }: any) {
 
         {expanido && (
           <View style={styles.contentButtomCerrar}>
-            <TouchableOpacity
-              style={styles.buttomCerrar}
-              onPress={() => {
-                setAltura(105);
-                setExpandido(false);
-              }}
-            >
+            <TouchableOpacity style={styles.buttomCerrar} onPress={cerrarPanel}>
               {/* <Text>cerrar</Text> */}
               <Image style={styles.iconArrowRight} source={iconArrow} />
             </TouchableOpacity>
@@ -118,7 +155,8 @@ export default function Home({ navigation }: any) {
             <View style={styles.floatingButton}></View>
           </View>
         )}
-      </View>
+      </Animated.View>
+      
       <View style={styles.headerContainer}>
         <ImageBackground
           source={vector7}
@@ -283,15 +321,15 @@ export const styles = StyleSheet.create({
     width: "100%",
     height: 50,
     alignItems: "center",
-    // borderWidth: 1
   },
 
   buttomCerrar: {},
 
   iconArrowRight: {
-    width: 30,
-    height: 20,
-    transform: [{ rotate: "-90deg" }],
+    width: 60,
+    height: 30,
+    objectFit: "contain",
+    // transform: [{ rotate: "-90deg" }],
   },
 
   floatingActionContainer: {

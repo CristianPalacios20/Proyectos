@@ -48,6 +48,9 @@ export default function Login({ navigation }: any) {
   const CircleOneY = useRef(new Animated.Value(0)).current;
   const CircleTwoX = useRef(new Animated.Value(0)).current;
   const CircleThreeScale = useRef(new Animated.Value(0)).current;
+  const posicionMensaje = useRef(new Animated.Value(30)).current;
+  const opacidadMensaje = useRef(new Animated.Value(0)).current;
+
   const AnimatedBlurView = Animated.createAnimatedComponent(BlurView);
   const insets = useSafeAreaInsets();
 
@@ -115,41 +118,86 @@ export default function Login({ navigation }: any) {
     }).start();
   }, [pasoActual]);
 
-  const anchoAnimado = progreso.interpolate({
-    inputRange: [0, 1],
-    outputRange: ["0%", "100%"],
-  });
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(posicionMensaje, {
+        toValue: 0,
+        duration: 3000,
+        useNativeDriver: true,
+      }),
+      Animated.timing(opacidadMensaje, {
+        toValue: 1,
+        duration: 3000,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [opacidadMensaje, posicionMensaje]);
+
+  // const anchoAnimado = progreso.interpolate({
+  //   inputRange: [0, 1],
+  //   outputRange: ["0%", "100%"],
+  // });
 
   const manejarCambio = (texto: string) => {
     const soloNumeros = texto.replace(/[^0-9]/g, "");
     setPhone(soloNumeros);
   };
 
-  const validarNumero = (phone: string) => {
-    if (!phone.startsWith("3")) return false;
-    if (phone.length !== 10) {
-      setMensaje("Ingresa un número válido de 10 números");
+  const validarYContinuar = () => {
+    Keyboard.dismiss();
+
+    if (phone === "") {
+      mostrarMensaje("Por favor ingresa tu número de celular");
       return;
     }
-    return true;
-  };
 
-  const onNext = async () => {
-    Keyboard.dismiss();
-    setPhone("");
-    if (phone === "") {
-      setMensaje("Por favor ingresa tu número de celular");
-      return false;
+    if (phone.length !== 10) {
+      mostrarMensaje("Ingresa un número válido de 10 números");
+      return;
     }
 
-    if (!validarNumero(phone)) {
-      setMensaje("Número inválido");
-      return false;
+    if (!phone.startsWith("3")) {
+      mostrarMensaje("Número inválido");
+      return;
     }
+
+    setMensaje("");
 
     openModal("MODAL_CONFIRM_CODIGO", {
       phone,
     });
+  };
+
+  const mostrarMensaje = (texto: string) => {
+    setMensaje(texto);
+
+    // Detener animaciones anteriores
+    posicionMensaje.stopAnimation();
+    opacidadMensaje.stopAnimation();
+
+    // Restablecer los valores iniciales
+    posicionMensaje.setValue(-30);
+    opacidadMensaje.setValue(0);
+
+    // Iniciar la animación
+    Animated.parallel([
+      Animated.spring(posicionMensaje, {
+        toValue: 0,
+        stiffness: 50,
+        damping: 6,
+        mass: 2,
+        // duration: 300,
+        useNativeDriver: true,
+      }),
+      Animated.timing(opacidadMensaje, {
+        toValue: 1,
+        // stiffness: 180,
+        // damping: 2,
+        // mass: 10,
+        duration: 300,
+        useNativeDriver: true,
+      }),
+    ]).start();
   };
 
   return (
@@ -244,7 +292,10 @@ export default function Login({ navigation }: any) {
                   </View>
                 </View>
               </View>
-              <TouchableOpacity onPress={onNext} style={styles.buttonContinue}>
+              <TouchableOpacity
+                onPress={validarYContinuar}
+                style={styles.buttonContinue}
+              >
                 <Text style={styles.buttonContinueText}>Continuar</Text>
                 <Image style={styles.iconArrow1} source={iconArrow1} />
               </TouchableOpacity>
@@ -271,7 +322,6 @@ export default function Login({ navigation }: any) {
           </View>
         </View>
       </TouchableWithoutFeedback>
-      {isVisible && <ModalConfirmCodigo phone={phone} />}
       {mensaje !== "" && (
         <View
           style={[
@@ -281,14 +331,21 @@ export default function Login({ navigation }: any) {
             },
           ]}
         >
-          <View style={styles.contentTextMessage}>
+          <Animated.View
+            style={[
+              styles.contentTextMessage,
+              { opacity: opacidadMensaje },
+              { transform: [{ translateX: posicionMensaje }] },
+            ]}
+          >
             {/* <View style={[styles.contenIconIphone, ]}> */}
             <Image source={iconIphone2} style={styles.iconIphone} />
             {/* </View> */}
             <Text style={styles.textMessage}>{mensaje}</Text>
-          </View>
+          </Animated.View>
         </View>
       )}
+      {isVisible && <ModalConfirmCodigo phone={phone} />}
     </View>
   );
 }
@@ -573,24 +630,22 @@ const styles = StyleSheet.create({
   message: {
     position: "absolute",
     width: "100%",
-    height: 100,
-    justifyContent: "center",
+    height: 85,
+    justifyContent: "flex-end",
     alignItems: "center",
     zIndex: 10,
     paddingTop: 40,
-    // paddingHorizontal: 20,
   },
 
   contentTextMessage: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    // width: 300,
     gap: 5,
     paddingVertical: 5,
     paddingHorizontal: 10,
     backgroundColor: "white",
-    borderRadius: 100,
+    borderRadius: 10,
     borderWidth: 1,
     shadowColor: "white",
     shadowOffset: {
@@ -616,7 +671,7 @@ const styles = StyleSheet.create({
   },
 
   textMessage: {
-    fontWeight: "500",
+    fontWeight: "bold",
     fontSize: 15,
     // color: "white",
   },

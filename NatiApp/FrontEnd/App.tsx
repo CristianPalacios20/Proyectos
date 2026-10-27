@@ -6,6 +6,8 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider } from "./src/context/AuthContext";
 import { ModalProvider } from "./src/context/modalContext";
 
+import Anim from "./src/animaciones aprend/Interrumpir, reiniciar y revertir animaciones/anim17";
+
 export default function App() {
   return (
     <SafeAreaProvider>
@@ -18,12 +20,17 @@ export default function App() {
         </ModalProvider>
       </AuthProvider>
     </SafeAreaProvider>
+    // <View style={styles.container}>
+    //   <Anim />
+    // </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    // alignItems: "center",
+    // justifyContent: "center",
     backgroundColor: "#fff",
   },
 });

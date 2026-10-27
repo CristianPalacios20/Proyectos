@@ -1,4 +1,11 @@
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { useEffect, useRef } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Animated,
+} from "react-native";
 
 import { useModal } from "../../context/modalContext";
 import { useNavigation } from "@react-navigation/native";
@@ -10,6 +17,9 @@ export default function modalConfirmCodigo({ phone }: any) {
   const { modalData, closeModal } = useModal();
   const navigation = useNavigation<any>();
 
+  const posicionYModal = useRef(new Animated.Value(100)).current;
+  const opacidadModal = useRef(new Animated.Value(0)).current;
+
   const continuar = () => {
     closeModal();
 
@@ -17,9 +27,32 @@ export default function modalConfirmCodigo({ phone }: any) {
       phone: modalData.phone,
     });
   };
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.spring(posicionYModal, {
+        toValue: 0,
+        useNativeDriver: true,
+      }),
+      Animated.spring(opacidadModal, {
+        toValue: 1,
+        stiffness: 180,
+        damping: 12,
+        mass: 2,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [posicionYModal, opacidadModal]);
+
   return (
     <View style={styles.overlay}>
-      <View style={styles.modalContainer}>
+      <Animated.View
+        style={[
+          styles.modalContainer,
+          { opacity: opacidadModal },
+          { transform: [{ translateY: posicionYModal }] },
+        ]}
+      >
         <View style={styles.dragIndicatorContainer}>
           <View style={styles.dragIndicator} />
         </View>
@@ -45,7 +78,7 @@ export default function modalConfirmCodigo({ phone }: any) {
             <Text style={styles.continueButtonText}>Continuar</Text>
           </TouchableOpacity>
         </View>
-      </View>
+      </Animated.View>
     </View>
   );
 }
