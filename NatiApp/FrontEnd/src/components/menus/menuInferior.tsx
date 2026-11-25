@@ -1,108 +1,175 @@
 import React from "react";
 import { View, TouchableOpacity, Image, Text, StyleSheet } from "react-native";
-import { useNavigation, useRoute } from "@react-navigation/native";
-// import styles from "./styles";
 
-import iconHomeII from "../../assets/icons/iconHomeII.png";
+import { useNavigation, useRoute } from "@react-navigation/native";
+import { BlurView } from "expo-blur";
+
+import BarraCurva from "../menus/BarraCurva"
+
+import iconHomeII from "../../assets/icons/iconHome.png";
 import iconHomeActiII from "../../assets/icons/iconHomeActiII.png";
+
 import iconUsersActivo from "../../assets/icons/iconUsers.png";
 import iconUsersInac from "../../assets/icons/iconUsersInac.png";
-import iconPrestamos from "../../assets/icons/iconPrestamo.png";
+
 import iconPrestamoAct from "../../assets/icons/iconprestamoAct.png";
 import iconPrestamoInac from "../../assets/icons/iconPrestamoInac.png";
-import iconAportes from "../../assets/icons/iconAportes.png";
-import iconAI from "../../assets/icons/iconAI.png";
-import iconResumenAnual from "../../assets/icons/iconResumenAnual.png";
 
 export default function MenuInferior() {
   const navigation = useNavigation<any>();
   const route = useRoute();
 
+  const opcionesMenu = [
+    {
+      nombre: "Inicio",
+      ruta: "Home",
+      icono: iconHomeII,
+      iconoActivo: iconHomeActiII,
+    },
+    {
+      nombre: "Personas",
+      ruta: "Personas",
+      icono: iconUsersInac,
+      iconoActivo: iconUsersActivo,
+    },
+    {
+      nombre: "Préstamos",
+      ruta: "Prestamos",
+      icono: iconPrestamoInac,
+      iconoActivo: iconPrestamoAct,
+    },
+  ];
+
   return (
-    <View style={styles.menuContainer}>
-      <TouchableOpacity
-        onPress={() => navigation.navigate("Home")}
-        style={styles.menuButton}
-      >
-        <Image
-          source={route.name === "Home" ? iconHomeActiII : iconHomeII}
-          style={styles.menuIcon}
-        />
+    <View style={styles.floatingContainer}>
+      <View style={styles.menuContainer}> 
+        
+        {/* <BarraCurva /> */}
+        {opcionesMenu.map((opcion) => {
+          const activo = route.name === opcion.ruta;
 
-        <Text style={styles.menuText}>Inicio</Text>
-      </TouchableOpacity>
+          const contenido = (
+            <>
+              <Image
+                source={activo ? opcion.iconoActivo : opcion.icono}
+                style={styles.menuIcon}
+              />
+              {!activo && <Text style={styles.menuText}>{opcion.nombre}</Text>}
+            </>
+          );
 
-      <TouchableOpacity
-        onPress={() => navigation.navigate("Personas")}
-        style={styles.menuButton}
-      >
-        <Image
-          source={
-            route.name === "Personas" ? iconUsersActivo : iconUsersInac
-          }
-          style={styles.menuIcon}
-        />
-
-        <Text style={styles.menuText}>Personas</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity style={styles.iconAI}>
-        <Image source={iconAI} style={styles.imageIconAI} />
-      </TouchableOpacity>
-
-      <TouchableOpacity
-        onPress={() => navigation.navigate("Prestamos")}
-        style={styles.menuButton}
-      >
-        <Image
-          source={
-            route.name === "Prestamos" ? iconPrestamoAct : iconPrestamoInac
-          }
-          style={styles.menuIcon}
-        />
-        <Text style={styles.menuText}>Préstamos</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity
-        onPress={() => navigation.navigate("Aportes")}
-        style={styles.menuButton}
-      >
-        <Image source={iconResumenAnual} style={styles.menuIcon} />
-        <Text style={styles.menuText}>Aportes</Text>
-      </TouchableOpacity>
+          return (
+            <TouchableOpacity
+              key={opcion.ruta}
+              onPress={() => navigation.navigate(opcion.ruta)}
+              style={styles.menuButton}
+            >
+              {activo ? (
+                <View
+                  // intensity={80}
+                  // tint="systemMaterial"
+                  style={styles.blurButtom}
+                >
+                  <View
+                    style={{
+                      borderWidth: 1,
+                      borderRadius: 100,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      width: 40,
+                      height: 40,
+                      backgroundColor: "black",
+                    }}
+                  >
+                    {contenido}
+                  </View>
+                </View>
+              ) : (
+                contenido
+              )}
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+      <View style={styles.floatingActionContaine}>
+        <TouchableOpacity
+          style={styles.floatingActionButton}
+          onPress={() => {
+            alert("hola");
+          }}
+        >
+          <Text style={{ color: "white", fontSize: 20 }}>+</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
 const styles = StyleSheet.create({
+  floatingContainer: {
+    position: "absolute",
+    flexDirection: "row",
+    gap: 10,
+    bottom: 0,
+    width: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingBottom: 15,
+  },
+
   menuContainer: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical: 20,
-    paddingHorizontal: 16,
-    gap: 7,
-    borderWidth: 1,
+    justifyContent: "center",
+    paddingHorizontal: 15,
+    paddingVertical: 6,
+    gap: 4,
+    borderRadius: 100,
+    backgroundColor: "black",
+    // backgroundColor: "rgba(0,0,0,100)",
   },
 
   menuButton: {
+    // position: "absolute",
+    width: 65,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 100,
+  },
+
+  blurButtom: {
+    position: "absolute",
+    bottom: 15,
+    width: 50,
+    height: 50,
+    // padding: 5,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 100,
+    // borderWidth: 2,
+    borderColor: "black",
+    // backgroundColor: "trasparent",
+  },
+
+  blurActive: {
     flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",
-    width: 60,
-    height: 60,
-    gap: 8,
-    borderRadius: 10,
+    width: 80,
+    padding: 4,
+    borderRadius: 100,
   },
 
   menuIcon: {
-    width: 28,
-    height: 28,
+    width: 24,
+    height: 24,
     resizeMode: "contain",
   },
 
   menuText: {
-    fontSize: 12,
-    color: "#fff",
+    fontSize: 10,
+    fontWeight: "bold",
+    color: "white",
   },
 
   iconAI: {
@@ -113,5 +180,20 @@ const styles = StyleSheet.create({
   imageIconAI: {
     width: 60,
     height: 60,
+  },
+
+  floatingActionContaine: {
+    borderWidth: 1,
+    width: 50,
+    height: 50,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 100,
+    backgroundColor: "black",
+  },
+
+  floatingActionButton: {
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

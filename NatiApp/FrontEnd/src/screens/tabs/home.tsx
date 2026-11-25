@@ -86,6 +86,8 @@ export default function Home({ navigation }: any) {
           if (!finished) return;
 
           alturaActual.current = destino;
+          alturaInicial.current = destino;
+
           setAltura(destino);
           setExpandido(expandir);
         });
@@ -97,22 +99,22 @@ export default function Home({ navigation }: any) {
     }),
   ).current;
 
-  const cerrarPanel = () => {
-    Animated.timing(alturaAnimada, {
-      toValue: 105,
-      duration: 350,
-      easing: Easing.inOut(Easing.cubic),
-      useNativeDriver: false,
-    }).start(({ finished }) => {
-      if (!finished) return;
+  // const cerrarPanel = () => {
+  //   Animated.timing(alturaAnimada, {
+  //     toValue: 105,
+  //     duration: 350,
+  //     easing: Easing.inOut(Easing.cubic),
+  //     useNativeDriver: false,
+  //   }).start(({ finished }) => {
+  //     if (!finished) return;
 
-      alturaActual.current = 105;
-      alturaInicial.current = 105;
+  //     alturaActual.current = 105;
+  //     alturaInicial.current = 105;
 
-      setAltura(105);
-      setExpandido(false);
-    });
-  };
+  //     setAltura(105);
+  //     setExpandido(false);
+  //   });
+  // };
 
   return (
     <View style={[styles.container]}>
@@ -126,6 +128,7 @@ export default function Home({ navigation }: any) {
             borderBottomRightRadius: expanido ? 0 : 20,
           },
         ]}
+        {...responder.panHandlers}
       >
         <View style={styles.floatingContent}>
           <View>
@@ -138,25 +141,21 @@ export default function Home({ navigation }: any) {
           </View>
         </View>
 
-        {expanido && (
-          <View style={styles.contentButtomCerrar}>
+        {/* {expanido && ( */}
+        {/* <View style={styles.contentButtomCerrar}>
             <TouchableOpacity style={styles.buttomCerrar} onPress={cerrarPanel}>
-              {/* <Text>cerrar</Text> */}
+              
               <Image style={styles.iconArrowRight} source={iconArrow} />
             </TouchableOpacity>
-          </View>
-        )}
+          </View> */}
 
         {!expanido && (
-          <View
-            style={styles.floatingActionContainer}
-            {...responder.panHandlers}
-          >
+          <View style={styles.floatingActionContainer}>
             <View style={styles.floatingButton}></View>
           </View>
         )}
       </Animated.View>
-      
+
       <View style={styles.headerContainer}>
         <ImageBackground
           source={vector7}
@@ -294,8 +293,8 @@ export default function Home({ navigation }: any) {
 export const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: 0,
-    paddingBottom: 0,
+    // paddingTop: 0,
+    // paddingBottom: 0,
     backgroundColor: "#000",
   },
 

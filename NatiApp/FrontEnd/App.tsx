@@ -6,7 +6,8 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider } from "./src/context/AuthContext";
 import { ModalProvider } from "./src/context/modalContext";
 
-import Anim from "./src/animaciones aprend/Interrumpir, reiniciar y revertir animaciones/anim17";
+// import Anim from "./src/animaciones aprend/Animaciones con gestos/anim4";
+import Anim from "./src/animaciones aprend/nn/anim16";
 
 export default function App() {
   return (

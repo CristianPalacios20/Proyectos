@@ -11,6 +11,7 @@ import {
   Animated,
   ImageBackground,
   StatusBar,
+  Dimensions,
 } from "react-native";
 import { BlurView } from "expo-blur";
 import {
@@ -36,6 +37,7 @@ import iconIphone2 from "../../assets/icons/iconIphone2.png";
 import iconArrow1 from "../../assets/icons/iconArrow1.png";
 import Step1 from "./step1";
 
+const { height } = Dimensions.get("window");
 export default function Login({ navigation }: any) {
   const [phone, setPhone] = useState("");
   const [mensaje, setMensaje] = useState("");
@@ -351,24 +353,9 @@ export default function Login({ navigation }: any) {
 }
 
 const styles = StyleSheet.create({
-  backgroundOne: {
-    width: "100%",
-    height: 280,
-  },
-
   container: {
     flex: 1,
     width: "100%",
-  },
-
-  backgroundCircle: {
-    position: "absolute",
-    backgroundColor: "#2DB964",
-    width: 250,
-    height: 250,
-    borderRadius: 125,
-    overflow: "hidden",
-    opacity: 0.4,
   },
 
   circleOne: {
@@ -386,10 +373,24 @@ const styles = StyleSheet.create({
     left: -60,
   },
 
+  backgroundCircle: {
+    position: "absolute",
+    backgroundColor: "#2DB964",
+    width: 250,
+    height: 250,
+    borderRadius: 125,
+    overflow: "hidden",
+    opacity: 0.4,
+  },
+
   contentContainer: {
-    position: "relative",
+    flex: 1,
+  },
+
+  backgroundOne: {
     width: "100%",
-    height: "100%",
+    height: height * 0.35,
+    resizeMode: "cover",
   },
 
   contentTitle: {
@@ -673,6 +674,5 @@ const styles = StyleSheet.create({
   textMessage: {
     fontWeight: "bold",
     fontSize: 15,
-    // color: "white",
   },
 });
