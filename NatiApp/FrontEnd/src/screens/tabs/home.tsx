@@ -5,7 +5,6 @@ import {
   TouchableOpacity,
   Image,
   StyleSheet,
-  ImageBackground,
   ScrollView,
   Dimensions,
   PanResponder,
@@ -141,14 +140,6 @@ export default function Home({ navigation }: any) {
           </View>
         </View>
 
-        {/* {expanido && ( */}
-        {/* <View style={styles.contentButtomCerrar}>
-            <TouchableOpacity style={styles.buttomCerrar} onPress={cerrarPanel}>
-              
-              <Image style={styles.iconArrowRight} source={iconArrow} />
-            </TouchableOpacity>
-          </View> */}
-
         {!expanido && (
           <View style={styles.floatingActionContainer}>
             <View style={styles.floatingButton}></View>
@@ -157,27 +148,8 @@ export default function Home({ navigation }: any) {
       </Animated.View>
 
       <View style={styles.headerContainer}>
-        <ImageBackground
-          source={vector7}
-          style={[styles.header, { paddingTop: insets.top }]}
-        >
-          {/* <View style={styles.profileContainer}>
-            <TouchableOpacity
-              onPress={() => navigation.navigate("Profile")}
-              style={styles.avatarContainer}
-            >
-              <Image source={iconUser} style={styles.iconUser} />
-            </TouchableOpacity>
-
-            <View style={styles.actionsContainer}>
-              <TouchableOpacity style={styles.summaryButton}>
-                <Image source={iconResumenAnual} style={styles.summaryIcon} />
-                <Text style={styles.summaryText}>Resumen anual</Text>
-              </TouchableOpacity>
-
-              <Image source={iconNoti} style={styles.notificationIcon} />
-            </View>
-          </View> */}
+        <View style={[styles.header, { paddingTop: insets.top }]}>
+          <Image source={vector7} style={styles.imageFondo} />
           <View style={styles.infoContainer}>
             <View style={styles.estadoContainer}>
               <View style={styles.containerMonto}>
@@ -217,9 +189,9 @@ export default function Home({ navigation }: any) {
             {/* Periodo */}
             <Text style={styles.periodoText}>Enero 2026</Text>
           </View>
-        </ImageBackground>
+        </View>
 
-        {/* ____________________________TRABAJANDO________________________________ */}
+        {/* ___________View_____________TRABAJANDO________________________________ */}
 
         <View style={styles.movementsHeader}>
           <Text style={styles.movementsTitle}>Últimos movimientos</Text>
@@ -353,14 +325,18 @@ export const styles = StyleSheet.create({
     backgroundColor: "white",
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
-    // borderWidth: 10,
   },
 
   header: {
-    height: 400,
-    padding: 10,
-    gap: 10,
-    resizeMode: "contain",
+    position: "relative",
+    height: "50%",
+  },
+
+  imageFondo: {
+    position: "absolute",
+    width: "100%",
+    height: "105%",
+    resizeMode: "cover",
   },
 
   profileContainer: {
@@ -535,7 +511,7 @@ export const styles = StyleSheet.create({
     fontSize: 16,
     color: colores.textoClaro,
     fontWeight: "600",
-    marginTop: 60,
+    marginTop: 30,
   },
 
   movementsContainer: {
@@ -547,6 +523,7 @@ export const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingVertical: 15,
     paddingHorizontal: 10,
+    // borderWidth: 1
   },
 
   movementsTitle: {

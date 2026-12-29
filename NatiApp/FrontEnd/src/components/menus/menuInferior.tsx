@@ -4,13 +4,13 @@ import { View, TouchableOpacity, Image, Text, StyleSheet } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { BlurView } from "expo-blur";
 
-import BarraCurva from "../menus/BarraCurva"
+import BarraCurva from "../menus/BarraCurva";
 
 import iconHomeII from "../../assets/icons/iconHome.png";
-import iconHomeActiII from "../../assets/icons/iconHomeActiII.png";
+import iconHomeActiII from "../../assets/icons/iconHomeI.png";
 
-import iconUsersActivo from "../../assets/icons/iconUsers.png";
-import iconUsersInac from "../../assets/icons/iconUsersInac.png";
+import iconUsersActivo from "../../assets/icons/iconPersonasII.png";
+import iconUsersInac from "../../assets/icons/iconPersonas.png";
 
 import iconPrestamoAct from "../../assets/icons/iconprestamoAct.png";
 import iconPrestamoInac from "../../assets/icons/iconPrestamoInac.png";
@@ -42,8 +42,7 @@ export default function MenuInferior() {
 
   return (
     <View style={styles.floatingContainer}>
-      <View style={styles.menuContainer}> 
-        
+      <BlurView style={styles.menuContainer}>
         {/* <BarraCurva /> */}
         {opcionesMenu.map((opcion) => {
           const activo = route.name === opcion.ruta;
@@ -54,7 +53,7 @@ export default function MenuInferior() {
                 source={activo ? opcion.iconoActivo : opcion.icono}
                 style={styles.menuIcon}
               />
-              {!activo && <Text style={styles.menuText}>{opcion.nombre}</Text>}
+              <Text style={styles.menuText}>{opcion.nombre}</Text>
             </>
           );
 
@@ -62,27 +61,23 @@ export default function MenuInferior() {
             <TouchableOpacity
               key={opcion.ruta}
               onPress={() => navigation.navigate(opcion.ruta)}
-              style={styles.menuButton}
+              style={[
+                styles.menuButton,
+                activo && {
+                  width: opcion.nombre.length > 6 ? 90 : 66,
+                },
+              ]}
             >
               {activo ? (
                 <View
-                  // intensity={80}
-                  // tint="systemMaterial"
-                  style={styles.blurButtom}
+                  style={[
+                    styles.blurButtom,
+                    {
+                      width: opcion.nombre.length > 6 ? 80 : 66,
+                    },
+                  ]}
                 >
-                  <View
-                    style={{
-                      borderWidth: 1,
-                      borderRadius: 100,
-                      alignItems: "center",
-                      justifyContent: "center",
-                      width: 40,
-                      height: 40,
-                      backgroundColor: "black",
-                    }}
-                  >
-                    {contenido}
-                  </View>
+                  {contenido}
                 </View>
               ) : (
                 contenido
@@ -90,8 +85,8 @@ export default function MenuInferior() {
             </TouchableOpacity>
           );
         })}
-      </View>
-      <View style={styles.floatingActionContaine}>
+      </BlurView>
+      {/* <View style={styles.floatingActionContaine}>
         <TouchableOpacity
           style={styles.floatingActionButton}
           onPress={() => {
@@ -100,7 +95,7 @@ export default function MenuInferior() {
         >
           <Text style={{ color: "white", fontSize: 20 }}>+</Text>
         </TouchableOpacity>
-      </View>
+      </View> */}
     </View>
   );
 }
@@ -114,41 +109,48 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingBottom: 15,
+    // borderWidth: 1,
   },
 
   menuContainer: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 15,
+    height: 60,
+    paddingHorizontal: 5,
     paddingVertical: 6,
-    gap: 4,
     borderRadius: 100,
-    backgroundColor: "black",
-    // backgroundColor: "rgba(0,0,0,100)",
+    backgroundColor: "rgba(255, 255, 255, 0.1)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.01)",
+
+    // iOS
+    shadowColor: "#000000",
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+
+    // Android
+    elevation: 5,
   },
 
   menuButton: {
-    // position: "absolute",
-    width: 65,
-    height: 40,
+    width: 66,
+    height: 50,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 100,
   },
 
   blurButtom: {
-    position: "absolute",
-    bottom: 15,
-    width: 50,
+    width: 66,
     height: 50,
-    // padding: 5,
+    borderRadius: 100,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 100,
-    // borderWidth: 2,
-    borderColor: "black",
-    // backgroundColor: "trasparent",
+    backgroundColor: "rgba(0,0,0, .2)",
   },
 
   blurActive: {
@@ -169,7 +171,7 @@ const styles = StyleSheet.create({
   menuText: {
     fontSize: 10,
     fontWeight: "bold",
-    color: "white",
+    color: "black",
   },
 
   iconAI: {
